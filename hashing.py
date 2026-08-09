@@ -1,12 +1,11 @@
 import hashlib
+from pathlib import Path
 
-def calculate_hash(file):
+def calculate_hash(file: Path) -> str:
+    sha = hashlib.sha256()
 
-    if not file.exists():
-        print("File not found.")
-        return None
-    else:
-        with open(file, "rb") as f:
-            content = f.read()
-        hash_value = hashlib.sha256(content).hexdigest()
-        return hash_value
+    with file.open("rb") as f:
+        while chunk := f.read(64 * 1024):  # Read in 64KB chunks
+            sha.update(chunk)
+
+    return sha.hexdigest()
